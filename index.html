@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>AbbVie - Operations Hub</title>
+    <style>
+        :root {
+            --abbvie-blue: #002d72;
+            --abbvie-light-blue: #00a9e0;
+            --t1-color: #10b981;
+            --t2-color: #f59e0b;
+            --t3-color: #8b5cf6;
+            --danger: #ef4444;
+            --secondary: #64748b;
+        }
+        
+        body { 
+            font-family: 'Inter', -apple-system, sans-serif; 
+            background: #f8fafc; margin: 0; padding: 0; 
+            height: 100vh; display: flex; flex-direction: column;
+        }
+
+        /* Header con Brand Identity */
+        header { 
+            background: var(--abbvie-blue); color: white; padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .logo-container { display: flex; align-items: center; gap: 20px; }
+        .logo-placeholder { 
+            font-weight: 800; font-size: 1.8rem; letter-spacing: -1px; 
+            background: white; color: var(--abbvie-blue); padding: 5px 15px; border-radius: 4px;
+        }
+
+        /* Main Content */
+        main { flex: 1; padding: 25px; overflow-y: auto; padding-bottom: 80px; }
+
+        .grid-container { 
+            background: white; border-radius: 12px; overflow: hidden; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0;
+        }
+
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        th { background: #f1f5f9; color: var(--abbvie-blue); padding: 15px; text-align: center; border-bottom: 2px solid #e2e8f0; font-size: 0.8rem; letter-spacing: 1px;}
+        td { border: 1px solid #f1f5f9; padding: 8px; vertical-align: top; }
+
+        .time-col { background: #f8fafc; font-weight: bold; color: var(--secondary); text-align: center; width: 80px; }
+
+        /* Operatori Tag */
+        .worker-tag {
+            width: 100%; padding: 10px; border: none; border-radius: 6px;
+            color: white; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+            margin-bottom: 4px; transition: all 0.2s;
+        }
+        .worker-tag:hover { filter: brightness(1.1); transform: scale(1.02); }
+
+        .add-btn {
+            width: 100%; padding: 8px; border: 1px dashed #cbd5e1; border-radius: 6px;
+            background: #f8fafc; color: var(--secondary); cursor: pointer; font-size: 0.75rem; font-weight: bold;
+        }
+
+        .t1 { background-color: var(--t1-color); }
+        .t2 { background-color: var(--t2-color); }
+        .t3 { background-color: var(--t3-color); }
+
+        /* News Ticker */
+        .ticker-wrap {
+            position: fixed; bottom: 0; width: 100%; overflow: hidden;
+            background: #1e293b; color: white; padding: 12px 0; font-weight: 500;
+        }
+        .ticker {
+            display: inline-block; white-space: nowrap; padding-right: 100%;
+            animation: ticker 30s linear infinite;
+        }
+        .ticker-item { display: inline-block; padding: 0 40px; border-right: 1px solid #334155; }
+        .ticker-urgent { color: #f87171; font-weight: bold; }
+
+        @keyframes ticker {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        /* Modal */
+        #modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,45,114,0.4);
+            backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center;
+        }
+        .modal-content { 
+            background: white; width: 90%; max-width: 500px; padding: 32px; border-radius: 16px; 
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+        .staff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+        .staff-btn { padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; font-weight: 600; cursor: pointer; background: white;}
+        .staff-btn:hover { border-color: var(--abbvie-blue); color: var(--abbvie-blue); }
+        
+        .modal-footer { display: flex; gap: 12px; margin-top: 20px; }
+        .btn-remove { flex: 1; background: var(--danger); color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-cancel { flex: 1; background: #e2e8f0; color: var(--secondary); border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-container">
+        <div class="logo-placeholder">abbvie</div>
+        <div style="width: 2px; height: 30px; background: rgba(255,255,255,0.3);"></div>
+        <span style="font-weight: 300; font-size: 1.2rem; letter-spacing: 1px;">Operations Hub</span>
+    </div>
+    <div id="date-display" style="font-weight: 600; opacity: 0.9;"></div>
+</header>
+
+<main>
+    <div class="grid-container">
+        <table>
+            <thead>
+                <tr>
+                    <th class="time-col">SHIFTS</th>
+                    <th>LUNEDÌ</th><th>MARTEDÌ</th><th>MERCOLEDÌ</th><th>GIOVEDÌ</th><th>VENERDÌ</th><th>SABATO</th><th>DOMENICA</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</main>
+
+<div class="ticker-wrap">
+    <div class="ticker">
+        <span class="ticker-item"><span class="ticker-urgent">⚠️ AVVISO:</span> Manutenzione programmata Linea A-04 ore 16:00</span>
+        <span class="ticker-item">🩺 Visite mediche periodiche Gruppo B: Lunedì ore 09:00 presso infermeria</span>
+        <span class="ticker-item">🚀 Obiettivo produzione Febbraio: 94% completato</span>
+        <span class="ticker-item">✨ Nuova procedura vestizione DPI disponibile su portale qualità</span>
+    </div>
+</div>
+
+<div id="modal">
+    <div class="modal-content">
+        <h3 style="margin-top:0; color:var(--abbvie-blue)">Gestione Operatore</h3>
+        <p style="font-size: 0.9rem; color: #64748b;">Seleziona un sostituto o modifica la presenza nel turno.</p>
+        <div class="staff-grid" id="staffGrid"></div>
+        
+        <div class="modal-footer">
+            <button class="btn-remove" onclick="removeWorker()">RIMUOVI</button>
+            <button class="btn-cancel" onclick="closeModal()">ANNULLA</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const staff = ["M. Rossi", "L. Verdi", "F. Neri", "A. Bianchi", "E. Bruno", "S. Russo", "K. Janssen"];
+    const fasce = [
+        { id: 't1', label: 'T1', range: '06:14' },
+        { id: 't2', label: 'T2', range: '14:22' },
+        { id: 't3', label: 'T3', range: '22:06' }
+    ];
+    
+    let schedule = [
+        [ ["M. Rossi", "L. Verdi"], ["L. Verdi"], ["F. Neri"], ["M. Rossi"], ["L. Verdi"], ["M. Rossi"], ["L. Verdi"] ],
+        [ ["A. Bianchi"], ["E. Bruno"], ["A. Bianchi"], ["E. Bruno"], ["S. Russo"], ["A. Bianchi"], ["E. Bruno"] ],
+        [ ["K. Janssen"], ["K. Janssen"], ["K. Janssen"], ["K. Janssen"], ["K. Janssen"], ["K. Janssen"], ["K. Janssen"] ]
+    ];
+
+    let active = { f: null, g: null, wIndex: null };
+
+    function render() {
+        document.getElementById('date-display').innerText = new Date().toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).toUpperCase();
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        fasce.forEach((fascia, fIndex) => {
+            let row = document.createElement('tr');
+            row.innerHTML = `<td class="time-col">${fascia.label}<br><span style="font-size:0.7rem; font-weight:normal">${fascia.range}</span></td>`;
+
+            for(let gIndex = 0; gIndex < 7; gIndex++) {
+                let cell = document.createElement('td');
+                let html = `<div style="display:flex; flex-direction:column; gap:4px;">`;
+                
+                schedule[fIndex][gIndex].forEach((w, wIdx) => {
+                    html += `<button class="worker-tag ${fascia.id}" onclick="openModal(${fIndex}, ${gIndex}, ${wIdx})">${w}</button>`;
+                });
+
+                html += `<button class="add-btn" onclick="openModal(${fIndex}, ${gIndex}, null)">+ AGGIUNGI</button></div>`;
+                cell.innerHTML = html;
+                row.appendChild(cell);
+            }
+            tbody.appendChild(row);
+        });
+    }
+
+    function openModal(f, g, wIdx) {
+        active = { f, g, wIndex: wIdx };
+        const grid = document.getElementById('staffGrid');
+        grid.innerHTML = '';
+        staff.forEach(s => {
+            let b = document.createElement('button');
+            b.className = 'staff-btn';
+            b.innerText = s;
+            b.onclick = () => {
+                if(active.wIndex === null) schedule[f][g].push(s);
+                else schedule[f][g][wIdx] = s;
+                closeModal(); render();
+            };
+            grid.appendChild(b);
+        });
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function removeWorker() {
+        if(active.wIndex !== null) schedule[active.f][active.g].splice(active.wIndex, 1);
+        closeModal(); render();
+    }
+
+    function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+    render();
+</script>
+</body>
+</html>
